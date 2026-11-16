@@ -243,7 +243,7 @@
         </div>
       </div>
 
-      <!-- WIDGET DUPLICATE & UPLOAD MASSAL (Diletakkan Tepat di Bawah Google Drive Link Extractor) -->
+      <!-- WIDGET DUPLICATE & UPLOAD MASSAL -->
       <div class="bg-white/95 backdrop-blur-md rounded-3xl border border-pink-200/80 shadow-sm p-4 sm:p-7 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-pink-100">
           <div class="flex items-center gap-3">
@@ -613,15 +613,23 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="space-y-2">
             <label for="briefInputCek" class="text-xs font-bold text-slate-700">💬 Paste Brief / Pesan WhatsApp (Opsional)</label>
-            <textarea id="briefInputCek" placeholder="Tempel format pesan lengkap di sini (ID, Target, Jumlah, Orderan, Link Drive)..." oninput="parseBriefCek()" class="w-full p-3.5 text-xs rounded-2xl border border-pink-200 bg-pink-50/30 font-medium focus:ring-2 focus:ring-pink-600"></textarea>
+            <!-- Textarea diperbesar dengan rows="10" dan tinggi min-h-[220px] -->
+            <textarea id="briefInputCek" rows="10" placeholder="Tempel format pesan lengkap di sini (ID, Target, Jumlah, Orderan, Link Drive)..." oninput="parseBriefCek()" class="w-full min-h-[220px] p-3.5 text-xs rounded-2xl border border-pink-200 bg-pink-50/30 font-medium focus:ring-2 focus:ring-pink-600 resize-y"></textarea>
           </div>
-          <div class="space-y-4">
+          <div class="space-y-4 flex flex-col justify-between">
             <div class="space-y-2">
               <label for="folderInputCek" class="text-xs font-bold text-slate-700">📂 Link atau ID Folder Utama Google Drive</label>
               <input type="text" id="folderInputCek" placeholder="Auto-fill dari brief atau paste manual..." class="w-full p-3.5 text-xs rounded-2xl border border-pink-200 bg-pink-50/30 font-medium focus:ring-2 focus:ring-pink-600">
             </div>
-            <button id="scanBtnCek" type="button" onclick="startScanCek()" class="w-full bg-pink-600 hover:bg-pink-500 text-white font-bold py-3.5 rounded-2xl text-xs shadow-md transition cursor-pointer">🔥 Mulai Hitung Gambar</button>
-            <div id="statusCek" class="text-xs font-bold text-pink-600"></div>
+            
+            <div class="space-y-2">
+              <!-- Tombol Mulai & Tombol Reset Ditambahkan di Sini -->
+              <div class="flex gap-2">
+                <button id="scanBtnCek" type="button" onclick="startScanCek()" class="flex-1 bg-pink-600 hover:bg-pink-500 text-white font-bold py-3.5 rounded-2xl text-xs shadow-md transition cursor-pointer">🔥 Mulai Hitung Gambar</button>
+                <button type="button" onclick="clearCekDrive()" class="bg-pink-50 hover:bg-rose-50 hover:text-rose-600 text-slate-600 font-semibold py-3.5 px-5 rounded-2xl text-xs border border-pink-200 transition cursor-pointer">Reset</button>
+              </div>
+              <div id="statusCek" class="text-xs font-bold text-pink-600"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -688,7 +696,6 @@
     /* --- TAB SWITCHING SYSTEM (MAIN TABS) --- */
     function switchTab(tabId) {
       if (tabId === 'duplicate') {
-        // Scroll langsung ke widget Duplicate & Upload di Dashboard
         switchTab('dashboard');
         const dupWidget = document.getElementById('subTabDup');
         if (dupWidget) {
@@ -842,11 +849,11 @@
     const GAS_URL = "https://script.google.com/macros/s/AKfycbwEIsw1coXzdjL_LlQIn7hyVK4UDo1zmy7_kj72bJ-UixbjGdoZAand5NjVzWCtN6n-/exec";
 
     let teamMembers = [
-      "Amelie", "Ana", "Novi", "Ann", "Ria", "Dastan", "Desi", "Difarani",
+      "Amelie", "Ana", "Novi", "Ann", "Ria", "Dastan", "Desi", "Arfanie",
       "Duwi", "Elmira", "Elok", "Endang", "Feni", "Fiafida", "Firanny", "Fdia", "Fitria", "Yani",
       "Irma", "Istidary", "Khariza", "Kholif", "Kyla", "Leha", "Lies", "Linda", "Mahmudah",
       "Mufida", "Ndang", "Novita", "Nurmina", "Puja", "Ratna", "Riri", "Sakucil", "Sanjen",
-      "Siros", "Tya", "Udin", "Kim", "Yahya", "Vina", "Zal", "Damis", "Risda", "Niar", "Bila","Yosep","Karin","Ayunita","Verrafeb","Vera","Septiadi"
+      "Siros", "Tya", "Udin", "Kim", "Ficca", "Vina","","Intan","Claura","Dara", "Zal", "Damis", "Risda", "Niar", "Bila","Yosep","Karin","Ayunita","Verrafeb","Vera","Septiadi"
     ].map(name => ({ name }));
 
     let selectedNames = [];
@@ -1293,6 +1300,18 @@
       }
     }
 
+    // Fungsi Reset / Clear khusus Cek Drive
+    function clearCekDrive() {
+      document.getElementById('briefInputCek').value = '';
+      document.getElementById('folderInputCek').value = '';
+      document.getElementById('statusCek').innerText = '';
+      document.getElementById('searchBoxCek').value = '';
+      document.getElementById('resultsCek').style.display = 'none';
+      globalReportsCek = [];
+      parsedBriefDataCek = {};
+      formattedDriveDateCek = '';
+    }
+
     function sortDataCek() {
       globalReportsCek.sort((a, b) => {
         let result = currentSortCek.key === 'name' ? a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }) : a[currentSortCek.key] - b[currentSortCek.key];
@@ -1639,7 +1658,7 @@
         }
 
         const percent = Math.round(((currentNum) / totalFiles) * 95) + 5;
-        progressBar.style.width = `${percent}`;
+        progressBar.style.width = `${percent}%`;
         progressPercent.innerText = `${percent}%`;
       }
 
