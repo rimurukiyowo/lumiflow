@@ -30,7 +30,6 @@
       position: relative;
     }
 
-    /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 5px;
       height: 5px;
@@ -40,7 +39,6 @@
       border-radius: 10px;
     }
 
-    /* Smooth View Animations */
     .view-section {
       display: none;
       animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -60,7 +58,6 @@
       }
     }
 
-    /* ================= ANIMASI BUNGA MEKAR & JATUH ================= */
     .flower-container {
       position: fixed;
       top: 0;
@@ -101,7 +98,6 @@
       }
     }
 
-    /* ================= ANIMASI AIR TERJUN (GLOW CASCADING) ================= */
     .waterfall-effect {
       position: absolute;
       top: 0;
@@ -123,7 +119,7 @@
 
 <body class="text-slate-700 antialiased min-h-screen flex flex-col selection:bg-pink-600 selection:text-white">
 
-  <!-- BACKGROUND FLOATING FLOWERS (BUNGA MEKAR & JATUH) -->
+  <!-- BACKGROUND FLOATING FLOWERS -->
   <div class="flower-container" aria-hidden="true">
     <div class="falling-flower" style="left: 5%; animation-duration: 9s; animation-delay: 0s; font-size: 18px;">🌸</div>
     <div class="falling-flower" style="left: 18%; animation-duration: 12s; animation-delay: 2s; font-size: 14px;">💮</div>
@@ -146,7 +142,6 @@
       </div>
     </div>
 
-    <!-- Navigasi Tab Single Page -->
     <nav class="hidden md:flex items-center gap-1 bg-pink-50/80 p-1 rounded-2xl border border-pink-200">
       <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-pink-600 cursor-pointer">Dashboard</button>
       <button onclick="switchTab('bagijob')" id="nav-bagijob" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-pink-600 cursor-pointer">Bagi Job</button>
@@ -154,7 +149,6 @@
       <button onclick="switchTab('cekdrive')" id="nav-cekdrive" class="nav-btn px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-pink-600 cursor-pointer">Cek Drive</button>
     </nav>
 
-    <!-- Mobile Menu Toggle Button -->
     <div class="flex md:hidden items-center gap-2">
       <select id="mobileMenuSelect" onchange="switchTab(this.value)" class="bg-pink-50 border border-pink-200 text-xs font-bold rounded-xl px-3 py-2 text-pink-700 focus:outline-none">
         <option value="dashboard">📊 Dashboard</option>
@@ -170,7 +164,6 @@
 
     <!-- ================= 1. VIEW: DASHBOARD ================= -->
     <div id="view-dashboard" class="view-section space-y-6">
-      <!-- Hero Banner dengan Efek Air Terjun & Cahaya Mengalir -->
       <div class="bg-gradient-to-r from-pink-900 via-rose-900 to-pink-950 text-white rounded-3xl p-5 sm:p-8 flex flex-col md:flex-row items-center justify-between shadow-xl relative overflow-hidden border border-pink-800">
         <div class="waterfall-effect"></div>
         <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-pink-500/20 rounded-full blur-3xl pointer-events-none"></div>
@@ -260,7 +253,6 @@
           </span>
         </div>
 
-        <!-- Sub Tab (Duplicate vs Batch) -->
         <div class="grid grid-cols-2 gap-1.5 bg-pink-50 p-1.5 rounded-2xl text-xs font-bold border border-pink-200">
           <button id="subTabDup" onclick="switchSubTab('duplicate')"
             class="py-2.5 rounded-xl bg-pink-600 shadow-sm text-white flex items-center justify-center gap-2 transition duration-200 cursor-pointer">
@@ -613,7 +605,6 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="space-y-2">
             <label for="briefInputCek" class="text-xs font-bold text-slate-700">💬 Paste Brief / Pesan WhatsApp (Opsional)</label>
-            <!-- Textarea diperbesar dengan rows="10" dan tinggi min-h-[220px] -->
             <textarea id="briefInputCek" rows="10" placeholder="Tempel format pesan lengkap di sini (ID, Target, Jumlah, Orderan, Link Drive)..." oninput="parseBriefCek()" class="w-full min-h-[220px] p-3.5 text-xs rounded-2xl border border-pink-200 bg-pink-50/30 font-medium focus:ring-2 focus:ring-pink-600 resize-y"></textarea>
           </div>
           <div class="space-y-4 flex flex-col justify-between">
@@ -623,7 +614,6 @@
             </div>
             
             <div class="space-y-2">
-              <!-- Tombol Mulai & Tombol Reset Ditambahkan di Sini -->
               <div class="flex gap-2">
                 <button id="scanBtnCek" type="button" onclick="startScanCek()" class="flex-1 bg-pink-600 hover:bg-pink-500 text-white font-bold py-3.5 rounded-2xl text-xs shadow-md transition cursor-pointer">🔥 Mulai Hitung Gambar</button>
                 <button type="button" onclick="clearCekDrive()" class="bg-pink-50 hover:bg-rose-50 hover:text-rose-600 text-slate-600 font-semibold py-3.5 px-5 rounded-2xl text-xs border border-pink-200 transition cursor-pointer">Reset</button>
@@ -688,12 +678,28 @@
     Kedai Liliviè &copy; 2026 - Kimi Team Automation Suite
   </footer>
 
+  <!-- Toast Notifikasi Salin -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl border border-pink-500/40 transition-all"></div>
+
   <textarea id="hiddenClipboard" class="sr-only" aria-hidden="true"></textarea>
 
 
   <!-- ================= UNIFIED JAVASCRIPT LOGIC ================= -->
   <script>
-    /* --- TAB SWITCHING SYSTEM (MAIN TABS) --- */
+    function showToast(message) {
+      const toast = document.getElementById("toastNotification");
+      if (!toast) {
+        alert(message);
+        return;
+      }
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2200);
+    }
+
     function switchTab(tabId) {
       if (tabId === 'duplicate') {
         switchTab('dashboard');
@@ -730,7 +736,6 @@
       renderNamesJob();
     });
 
-    /* --- SUB TAB SWITCHING SYSTEM (DUPLICATE vs BATCH) --- */
     function switchSubTab(mode) {
       const tabDup = document.getElementById("subTabDup");
       const tabBatch = document.getElementById("subTabBatch");
@@ -750,11 +755,15 @@
       }
     }
 
-    /* Helper Clipboard Universal */
-    fnCopyText = (text, msg) => {
-      if (!text || !text.trim()) return alert("Tidak ada data untuk disalin!");
+    const fnCopyText = (text, msg) => {
+      if (!text || !String(text).trim()) {
+        showToast("Tidak ada data untuk disalin!");
+        return;
+      }
       if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => alert(msg)).catch(() => fallbackCopyGlobal(text, msg));
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(msg || "Berhasil disalin!"))
+          .catch(() => fallbackCopyGlobal(text, msg));
       } else {
         fallbackCopyGlobal(text, msg);
       }
@@ -766,12 +775,11 @@
       hiddenArea.select();
       try {
         document.execCommand('copy');
-        alert(msg);
+        showToast(msg || "Berhasil disalin!");
       } catch (err) {
-        alert('Gagal menyalin otomatis.');
+        showToast("Gagal menyalin otomatis.");
       }
     }
-
 
     /* --- 1. DASHBOARD EXTRACTOR LOGIC --- */
     let filesDash = [];
@@ -802,7 +810,7 @@
       btnFetch.disabled = true;
 
       try {
-        const query = encodeURIComponent(`'${folderId}' in parents`);
+        const query = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
         const url = `https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name)&key=${apiKey}`;
         const res = await fetch(url);
         const data = await res.json();
@@ -822,11 +830,23 @@
         listEl.innerHTML = "";
 
         filesDash.forEach((f, i) => {
-          listEl.innerHTML += `
-            <div class="p-2.5 bg-pink-50/40 hover:bg-pink-100 rounded-xl text-xs flex justify-between items-center border border-pink-200 transition gap-2">
-              <span class="font-semibold text-slate-800 truncate">#${i + 1} ${f.name}</span>
-              <a href="${f.link}" target="_blank" rel="noreferrer" class="text-pink-600 bg-white hover:bg-pink-600 hover:text-white border border-pink-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition shrink-0">Buka ↗</a>
-            </div>`;
+          const row = document.createElement("div");
+          row.className = "p-2.5 bg-pink-50/40 hover:bg-pink-100 rounded-xl text-xs flex justify-between items-center border border-pink-200 transition gap-2";
+
+          const titleSpan = document.createElement("span");
+          titleSpan.className = "font-semibold text-slate-800 truncate";
+          titleSpan.textContent = `#${i + 1} ${f.name}`;
+
+          const linkEl = document.createElement("a");
+          linkEl.href = f.link;
+          linkEl.target = "_blank";
+          linkEl.rel = "noreferrer";
+          linkEl.className = "text-pink-600 bg-white hover:bg-pink-600 hover:text-white border border-pink-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition shrink-0";
+          linkEl.textContent = "Buka ↗";
+
+          row.appendChild(titleSpan);
+          row.appendChild(linkEl);
+          listEl.appendChild(row);
         });
 
         resContainer.classList.remove("hidden");
@@ -853,8 +873,9 @@
       "Duwi", "Elmira", "Elok", "Endang", "Feni", "Fiafida", "Firanny", "Fdia", "Fitria", "Yani",
       "Irma", "Istidary", "Khariza", "Kholif", "Kyla", "Leha", "Lies", "Linda", "Mahmudah",
       "Mufida", "Ndang", "Novita", "Nurmina", "Puja", "Ratna", "Riri", "Sakucil", "Sanjen",
-      "Siros", "Tya", "Udin", "Kim", "Ficca", "Vina","","Intan","Claura","Dara", "Zal", "Damis", "Risda", "Niar", "Bila","Yosep","Karin","Ayunita","Verrafeb","Vera","Septiadi"
-    ].map(name => ({ name }));
+      "Siros", "Tya", "Udin", "Kim", "Ficca", "Vina", "Intan", "Claura", "Dara", "Zal",
+      "Damis", "Risda", "Niar", "Bila", "Yosep", "Karin", "Ayunita", "Verrafeb", "Vera", "Septiadi"
+    ].filter(Boolean).map(name => ({ name }));
 
     let selectedNames = [];
 
@@ -1122,6 +1143,11 @@
     function copyBriefResult() {
       if (!rawTextResultParser.trim()) return alert('Tidak ada data untuk disalin. Klik "Generate" terlebih dahulu.');
       fnCopyText(rawTextResultParser, "Tabel rekap berhasil disalin!");
+      const statusEl = document.getElementById('copyStatusBrief');
+      if (statusEl) {
+        statusEl.classList.remove('hidden');
+        setTimeout(() => statusEl.classList.add('hidden'), 2500);
+      }
     }
 
     function clearBriefParser() {
@@ -1300,7 +1326,6 @@
       }
     }
 
-    // Fungsi Reset / Clear khusus Cek Drive
     function clearCekDrive() {
       document.getElementById('briefInputCek').value = '';
       document.getElementById('folderInputCek').value = '';
@@ -1352,22 +1377,25 @@
         const briefIdStr = parsedBriefDataCek.id ? `ID : ${parsedBriefDataCek.id}` : 'ID : -';
         const combinedSow = parsedBriefDataCek.platform ? `${parsedBriefDataCek.orderType || 'Orderan'} ${parsedBriefDataCek.platform}` : (parsedBriefDataCek.orderType || 'Orderan');
 
+        const copyPayload = `${cleanName}\t${item.imageCount}\t${briefIdStr}\t${combinedSow}\t${formattedDriveDateCek}`;
+
         tr.innerHTML = `
           <td class="p-3 font-bold text-slate-800">📁 ${item.name}</td>
           <td class="p-3">${badge}</td>
           <td class="p-3 text-slate-600">${item.otherCount} file</td>
           <td class="p-3 font-mono text-slate-600">${formatBytesCek(item.imageSize)}</td>
           <td class="p-3 flex gap-2 items-center">
-            <button onclick="copyRowCek('${cleanName.replace(/'/g, "\\'")}', '${item.imageCount}', '${briefIdStr}', '${combinedSow}', '${formattedDriveDateCek}')" class="bg-pink-100 text-pink-700 hover:bg-pink-600 hover:text-white border border-pink-200 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">Salin</button>
-            <a href="${item.link}" target="_blank" class="text-pink-600 font-bold hover:underline">Buka ↗</a>
+            <button type="button" class="btn-copy-row-cek bg-pink-100 text-pink-700 hover:bg-pink-600 hover:text-white border border-pink-200 px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">Salin</button>
+            <a href="${item.link}" target="_blank" rel="noreferrer" class="text-pink-600 font-bold hover:underline">Buka ↗</a>
           </td>
         `;
+
+        tr.querySelector('.btn-copy-row-cek').addEventListener('click', () => {
+          fnCopyText(copyPayload, `Sukses disalin: ${cleanName} | ${item.imageCount} Gambar`);
+        });
+
         tbody.appendChild(tr);
       });
-    }
-
-    function copyRowCek(name, count, idStr, sowStr, dateStr) {
-      fnCopyText(`${name}\t${count}\t${idStr}\t${sowStr}\t${dateStr}`, `Sukses disalin: ${name} | ${count} Gambar`);
     }
 
     function copyAllDataCek() {
@@ -1411,7 +1439,7 @@
       try {
         return JSON.parse(rawText);
       } catch (e) {
-        throw new Error("Respons server bukan JSON: " + rawText.substring(0, 100));
+        throw new Error("Respons server bukan JSON: " + rawText.substring(0, 120));
       }
     }
 
@@ -1443,15 +1471,136 @@
       document.getElementById("fileInfoBox").classList.add("hidden");
     }
 
+    function renderDuplicatedList(resultBox, folderLink, files) {
+      resultBox.innerHTML = "";
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "space-y-3";
+
+      const folderCard = document.createElement("div");
+      folderCard.className = "p-3 bg-pink-100/70 border border-pink-200 rounded-2xl flex items-center justify-between gap-2";
+
+      const folderInfo = document.createElement("div");
+      folderInfo.className = "truncate";
+      folderInfo.innerHTML = `
+        <span class="font-bold text-pink-900 text-xs block truncate">📁 Folder Hasil Duplikasi</span>
+        <span class="text-[10px] text-slate-500 font-mono truncate block"></span>
+      `;
+      folderInfo.querySelector("span:last-child").textContent = folderLink;
+
+      const copyFolderBtn = document.createElement("button");
+      copyFolderBtn.type = "button";
+      copyFolderBtn.className = "bg-pink-600 hover:bg-pink-500 text-white px-3 py-1.5 rounded-xl font-bold text-[11px] transition shrink-0 cursor-pointer";
+      copyFolderBtn.textContent = "📋 Link Folder";
+      copyFolderBtn.addEventListener("click", () => fnCopyText(folderLink, "Link folder disalin!"));
+
+      folderCard.appendChild(folderInfo);
+      folderCard.appendChild(copyFolderBtn);
+      wrapper.appendChild(folderCard);
+
+      if (files.length > 0) {
+        const filesSection = document.createElement("div");
+        filesSection.className = "pt-3 border-t border-pink-200 space-y-2";
+
+        const headerRow = document.createElement("div");
+        headerRow.className = "flex items-center justify-between gap-2 flex-wrap";
+
+        const countLabel = document.createElement("span");
+        countLabel.className = "font-bold text-slate-700";
+        countLabel.textContent = `List File Duplikat (${files.length}):`;
+
+        const btnGroup = document.createElement("div");
+        btnGroup.className = "flex items-center gap-1.5";
+
+        const copyAllBtn = document.createElement("button");
+        copyAllBtn.type = "button";
+        copyAllBtn.className = "bg-pink-50 text-pink-700 hover:bg-pink-100 border border-pink-200 px-2.5 py-1 rounded-xl font-bold text-[11px] transition cursor-pointer";
+        copyAllBtn.textContent = "📋 Salin Semua Link";
+        copyAllBtn.addEventListener("click", () => {
+          const allLinks = files.map(item => (typeof item === "object" ? item.link : item)).filter(Boolean).join("\n");
+          fnCopyText(allLinks, "Semua link file berhasil disalin!");
+        });
+
+        const copyNamedBtn = document.createElement("button");
+        copyNamedBtn.type = "button";
+        copyNamedBtn.className = "bg-white text-slate-700 hover:bg-pink-50 border border-pink-200 px-2.5 py-1 rounded-xl font-bold text-[11px] transition cursor-pointer";
+        copyNamedBtn.textContent = "📝 Nama + Link";
+        copyNamedBtn.addEventListener("click", () => {
+          const namedText = files.map((item, idx) => {
+            const name = typeof item === "object" ? (item.name || `Duplikat #${idx + 1}`) : `Duplikat #${idx + 1}`;
+            const link = typeof item === "object" ? item.link : item;
+            return `${name}: ${link}`;
+          }).join("\n");
+          fnCopyText(namedText, "Nama & link file berhasil disalin!");
+        });
+
+        btnGroup.appendChild(copyAllBtn);
+        btnGroup.appendChild(copyNamedBtn);
+        headerRow.appendChild(countLabel);
+        headerRow.appendChild(btnGroup);
+        filesSection.appendChild(headerRow);
+
+        const listScroll = document.createElement("div");
+        listScroll.className = "max-h-56 overflow-y-auto space-y-1.5 pr-1";
+
+        files.forEach((item, idx) => {
+          const name = typeof item === "object" ? (item.name || `Duplikat #${idx + 1}`) : `Duplikat #${idx + 1}`;
+          const link = typeof item === "object" ? item.link : item;
+
+          const row = document.createElement("div");
+          row.className = "p-2 bg-white rounded-xl border border-pink-200 flex justify-between items-center text-xs shadow-xs hover:border-pink-300 transition gap-2";
+
+          const leftSpan = document.createElement("span");
+          leftSpan.className = "truncate text-slate-700 font-medium";
+          leftSpan.innerHTML = `<strong class="text-slate-900">#${idx + 1}</strong> `;
+          const nameText = document.createElement("span");
+          nameText.textContent = name;
+          leftSpan.appendChild(nameText);
+
+          const actions = document.createElement("div");
+          actions.className = "flex items-center gap-1 shrink-0";
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "bg-pink-50 hover:bg-pink-100 text-pink-700 px-2.5 py-1 rounded-lg font-bold text-[11px] transition cursor-pointer";
+          copyBtn.textContent = "Salin";
+          copyBtn.addEventListener("click", () => {
+            fnCopyText(link, `Link "${name}" berhasil disalin!`);
+            const prev = copyBtn.textContent;
+            copyBtn.textContent = "Tersalin";
+            setTimeout(() => { copyBtn.textContent = prev; }, 1200);
+          });
+
+          const openAnchor = document.createElement("a");
+          openAnchor.href = link;
+          openAnchor.target = "_blank";
+          openAnchor.rel = "noreferrer";
+          openAnchor.className = "bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg font-semibold text-[11px] transition";
+          openAnchor.textContent = "Buka";
+
+          actions.appendChild(copyBtn);
+          actions.appendChild(openAnchor);
+          row.appendChild(leftSpan);
+          row.appendChild(actions);
+          listScroll.appendChild(row);
+        });
+
+        filesSection.appendChild(listScroll);
+        wrapper.appendChild(filesSection);
+      }
+
+      resultBox.appendChild(wrapper);
+    }
+
     async function uploadAndDuplicateFile() {
       const fileInput = document.getElementById("file");
       const file = fileInput.files[0];
-      const jumlah = document.getElementById("jumlah").value;
+      const jumlah = parseInt(document.getElementById("jumlah").value, 10);
       const resultBox = document.getElementById("resultDup");
       const btn = document.getElementById("btnUploadDup");
 
       if (!file) return alert("Pilih file utama terlebih dahulu!");
-      if (!jumlah || jumlah <= 0) return alert("Isi jumlah duplikasi minimal 1!");
+      if (!jumlah || jumlah < 1) return alert("Isi jumlah duplikasi minimal 1!");
 
       btn.disabled = true;
       btn.innerHTML = `<iconify-icon icon="heroicons:arrow-path-20-solid" class="animate-spin text-base"></iconify-icon> <span>Memproses Duplikasi...</span>`;
@@ -1465,61 +1614,21 @@
           base64: base64,
           fileName: file.name,
           mimeType: file.type || "application/octet-stream",
-          jumlah: parseInt(jumlah, 10)
+          jumlah: jumlah
         });
 
         if (res.status === "success") {
-          singleDriveLink = res.link || res.folderUrl;
-          duplicatedFiles = res.files || res.fileUrls || [];
+          singleDriveLink = res.link || res.folderUrl || "";
+          duplicatedFiles = Array.isArray(res.files) ? [...res.files] : (Array.isArray(res.fileUrls) ? [...res.fileUrls] : []);
 
           duplicatedFiles.sort((a, b) => {
-            const nameA = typeof a === 'object' ? a.name : a;
-            const nameB = typeof b === 'object' ? b.name : b;
+            const nameA = typeof a === 'object' ? (a.name || "") : String(a);
+            const nameB = typeof b === 'object' ? (b.name || "") : String(b);
             return nameA.localeCompare(nameB, undefined, { numeric: true, sensitivity: 'base' });
           });
 
-          const hasFiles = duplicatedFiles.length > 0;
-          const filesSectionHtml = hasFiles ? `
-            <div class="pt-3 border-t border-pink-200 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-slate-700">List File Duplikat (${duplicatedFiles.length}):</span>
-                <button type="button" onclick="copyAllDuplicatedLinks(this)" class="bg-pink-50 text-pink-700 hover:bg-pink-100 border border-pink-200 px-2.5 py-1 rounded-xl font-bold text-[11px] transition cursor-pointer">
-                  📋 Salin Semua Link
-                </button>
-              </div>
-              <div class="max-h-48 overflow-y-auto space-y-1 pr-1">
-                ${duplicatedFiles.map((item, idx) => {
-                  const name = typeof item === 'object' ? (item.name || `Duplikat #${idx + 1}`) : `Duplikat #${idx + 1}`;
-                  const link = typeof item === 'object' ? item.link : item;
-                  return `
-                    <div class="p-2 bg-white rounded-xl border border-pink-200 flex justify-between items-center text-xs shadow-xs hover:border-pink-300 transition gap-2">
-                      <span class="truncate text-slate-700 font-medium"><strong class="text-slate-900">#${idx + 1}</strong> ${name}</span>
-                      <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="fnCopyText('${link}', 'Link berhasil disalin!')" class="bg-pink-50 hover:bg-pink-100 text-pink-700 px-2 py-1 rounded-lg font-bold text-[11px] transition cursor-pointer">Copy</button>
-                        <a href="${link}" target="_blank" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg font-semibold text-[11px] transition">Buka</a>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          ` : '';
-
-          resultBox.innerHTML = `
-            <div class="space-y-3">
-              <div class="p-3 bg-pink-100/70 border border-pink-200 rounded-2xl flex items-center justify-between gap-2">
-                <div class="truncate">
-                  <span class="font-bold text-pink-900 text-xs block truncate">📁 Folder Hasil Duplikasi</span>
-                  <span class="text-[10px] text-slate-500 font-mono truncate block">${singleDriveLink}</span>
-                </div>
-                <button type="button" onclick="fnCopyText('${singleDriveLink}', 'Link folder disalin!')" 
-                  class="bg-pink-600 hover:bg-pink-500 text-white px-3 py-1.5 rounded-xl font-bold text-[11px] transition shrink-0 cursor-pointer">
-                  📋 Link Folder
-                </button>
-              </div>
-              ${filesSectionHtml}
-            </div>
-          `;
+          renderDuplicatedList(resultBox, singleDriveLink, duplicatedFiles);
+          showToast(res.message || "Berhasil menduplikasi berkas!");
         } else {
           resultBox.innerHTML = "<p class='font-bold text-rose-600 text-center'>❌ " + (res.message || "Gagal memproses") + "</p>";
         }
@@ -1529,12 +1638,6 @@
         btn.disabled = false;
         btn.innerHTML = `<iconify-icon icon="heroicons:rocket-launch-solid" class="text-base"></iconify-icon> <span>Upload & Gandakan Berkas</span>`;
       }
-    }
-
-    function copyAllDuplicatedLinks(btn) {
-      if (!duplicatedFiles.length) return alert("Belum ada link file!");
-      const text = duplicatedFiles.map(item => (typeof item === 'object' ? item.link : item)).join("\n");
-      fnCopyText(text, "Semua link file berhasil disalin!");
     }
 
     let selectedFiles = [];
@@ -1574,15 +1677,37 @@
       document.getElementById("fileCountBadge").innerText = uploadedResults.length;
 
       uploadedResults.forEach((item, index) => {
-        linksContainer.innerHTML += `
-          <div class="p-2 bg-white rounded-xl border border-pink-200 flex justify-between items-center text-xs shadow-xs hover:border-pink-300 transition gap-2">
-            <span class="truncate text-slate-700 font-medium"><strong class="text-slate-900">#${index + 1}</strong> ${item.name}</span>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="fnCopyText('${item.link}', 'Link file disalin!')" class="bg-pink-50 hover:bg-pink-100 text-pink-700 px-2 py-1 rounded-lg font-bold text-[11px] transition cursor-pointer">Copy</button>
-              <a href="${item.link}" target="_blank" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg font-semibold text-[11px] transition">Buka</a>
-            </div>
-          </div>
-        `;
+        const row = document.createElement("div");
+        row.className = "p-2 bg-white rounded-xl border border-pink-200 flex justify-between items-center text-xs shadow-xs hover:border-pink-300 transition gap-2";
+
+        const label = document.createElement("span");
+        label.className = "truncate text-slate-700 font-medium";
+        label.innerHTML = `<strong class="text-slate-900">#${index + 1}</strong> `;
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = item.name;
+        label.appendChild(nameSpan);
+
+        const actions = document.createElement("div");
+        actions.className = "flex items-center gap-1 shrink-0";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "bg-pink-50 hover:bg-pink-100 text-pink-700 px-2 py-1 rounded-lg font-bold text-[11px] transition cursor-pointer";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", () => fnCopyText(item.link, "Link file disalin!"));
+
+        const openLink = document.createElement("a");
+        openLink.href = item.link;
+        openLink.target = "_blank";
+        openLink.rel = "noreferrer";
+        openLink.className = "bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg font-semibold text-[11px] transition";
+        openLink.textContent = "Buka";
+
+        actions.appendChild(copyBtn);
+        actions.appendChild(openLink);
+        row.appendChild(label);
+        row.appendChild(actions);
+        linksContainer.appendChild(row);
       });
     }
 
