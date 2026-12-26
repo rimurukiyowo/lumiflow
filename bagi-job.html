@@ -119,6 +119,25 @@
               </div>
             </label>
           </div>
+
+          <!-- Pilihan Format Penomoran -->
+          <div class="pt-2 border-t border-slate-100">
+            <label class="text-[11px] font-bold text-slate-500 block mb-2">Format Penomoran Output</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label
+                class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-indigo-400 transition">
+                <input type="radio" name="formatMode" value="range" checked
+                  class="text-indigo-600 focus:ring-indigo-500">
+                <span class="text-xs font-bold text-slate-700">Rentang: <code class="bg-slate-200/70 px-1 rounded text-[10px]">1-4. Dinda</code></span>
+              </label>
+              <label
+                class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:border-indigo-400 transition">
+                <input type="radio" name="formatMode" value="count"
+                  class="text-indigo-600 focus:ring-indigo-500">
+                <span class="text-xs font-bold text-slate-700">Jumlah: <code class="bg-slate-200/70 px-1 rounded text-[10px]">1. Dinda : 4</code></span>
+              </label>
+            </div>
+          </div>
         </div>
 
         <!-- 4. Pilih Anggota Tim -->
@@ -279,6 +298,16 @@
       renderNames();
     }
 
+    // Helper untuk memformat baris output sesuai pilihan
+    function formatLine(index, name, amount, startNum, formatMode) {
+      if (formatMode === "range") {
+        const endNum = startNum + amount - 1;
+        const label = startNum === endNum ? `${startNum}` : `${startNum}-${endNum}`;
+        return `${label}. ${name}\n`;
+      }
+      return `${index}. ${name} : ${amount}\n`;
+    }
+
     // --- LOGIKA UTAMA & PEMBUATAN FOLDER GOOGLE DRIVE OTOMATIS ---
     async function generateJob() {
       const briefEl = document.getElementById("briefInput");
@@ -286,6 +315,8 @@
       const outEl = document.getElementById("outputResult");
       const modeRadio = document.querySelector('input[name="optionMode"]:checked');
       const mode = modeRadio ? modeRadio.value : "1";
+      const formatRadio = document.querySelector('input[name="formatMode"]:checked');
+      const formatMode = formatRadio ? formatRadio.value : "range";
       const btnGenText = document.getElementById("btnGenText");
       const btnGenerate = document.getElementById("btnGenerate");
 
@@ -368,11 +399,15 @@
           if (totalAmount > 0 && selectedNames.length > 0) {
             let baseCount = Math.floor(totalAmount / selectedNames.length);
             let remainder = totalAmount % selectedNames.length;
+            let currentStart = 1;
+            let rowIndex = 1;
 
             selectedNames.forEach((name, i) => {
               let assigned = baseCount + (i < remainder ? 1 : 0);
               if (assigned > 0) {
-                blockResult += `${i + 1}. ${name} : ${assigned}\n`;
+                blockResult += formatLine(rowIndex, name, assigned, currentStart, formatMode);
+                currentStart += assigned;
+                rowIndex++;
               }
             });
           } else {
@@ -421,11 +456,13 @@
 
             if (blockAmount > 0) {
               let assignedCount = 1;
+              let currentStart = 1;
               selectedNames.forEach((name) => {
                 if (personQuota[name] > 0) {
                   let takeForThisID = Math.min(personQuota[name], blockAmount);
                   if (takeForThisID > 0) {
-                    blockResult += `${assignedCount}. ${name} : ${takeForThisID}\n`;
+                    blockResult += formatLine(assignedCount, name, takeForThisID, currentStart, formatMode);
+                    currentStart += takeForThisID;
                     personQuota[name] -= takeForThisID;
                     blockAmount -= takeForThisID;
                     assignedCount++;
