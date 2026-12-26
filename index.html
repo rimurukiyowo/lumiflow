@@ -923,6 +923,23 @@
       renderNamesJob();
     }
 
+    function isCustomOrderBlock(block) {
+      const orderLineMatch = block.match(/(?:orderan|jenis\s*orderan|tipe\s*orderan|order)\s*:\s*([^\n\r]+)/i);
+      if (orderLineMatch && /\b(kustom|custom)\b/i.test(orderLineMatch[1])) {
+        return true;
+      }
+      return /\b(kustom|custom)\b/i.test(block);
+    }
+
+    function formatJobLine(index, name, amount, startNum, useRange) {
+      if (useRange) {
+        const endNum = startNum + amount - 1;
+        const label = startNum === endNum ? `${startNum}` : `${startNum}-${endNum}`;
+        return `${label}. ${name}\n`;
+      }
+      return `${index}. ${name} : ${amount}\n`;
+    }
+
     async function generateJob() {
       const briefEl = document.getElementById("briefInput");
       const folderEl = document.getElementById("folderLinkInput");
@@ -986,12 +1003,19 @@
           let totalAmount = jumlahMatch ? parseInt(jumlahMatch[1], 10) : 0;
           let blockResult = processedBlock + "\n\n";
 
+          const useRange = isCustomOrderBlock(processedBlock);
           if (totalAmount > 0) {
             let baseCount = Math.floor(totalAmount / selectedNames.length);
             let remainder = totalAmount % selectedNames.length;
+            let currentStart = 1;
+            let rowIndex = 1;
             selectedNames.forEach((name, i) => {
               let assigned = baseCount + (i < remainder ? 1 : 0);
-              if (assigned > 0) blockResult += `${i + 1}. ${name} : ${assigned}\n`;
+              if (assigned > 0) {
+                blockResult += formatJobLine(rowIndex, name, assigned, currentStart, useRange);
+                currentStart += assigned;
+                rowIndex++;
+              }
             });
           } else {
             blockResult += `(Jumlah orderan tidak terdeteksi)\n`;
@@ -1029,13 +1053,16 @@
             let blockAmount = jumlahMatch ? parseInt(jumlahMatch[1], 10) : 0;
             let blockResult = processedBlock + "\n\n";
 
+            const useRange = isCustomOrderBlock(processedBlock);
             if (blockAmount > 0) {
               let assignedCount = 1;
+              let currentStart = 1;
               selectedNames.forEach((name) => {
                 if (personQuota[name] > 0) {
                   let takeForThisID = Math.min(personQuota[name], blockAmount);
                   if (takeForThisID > 0) {
-                    blockResult += `${assignedCount}. ${name} : ${takeForThisID}\n`;
+                    blockResult += formatJobLine(assignedCount, name, takeForThisID, currentStart, useRange);
+                    currentStart += takeForThisID;
                     personQuota[name] -= takeForThisID;
                     blockAmount -= takeForThisID;
                     assignedCount++;
@@ -1805,3 +1832,4 @@
 </body>
 
 </html>
+
