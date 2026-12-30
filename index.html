@@ -1124,13 +1124,19 @@
         let orderString = orderan.toUpperCase();
         if (platform && !orderString.includes(platform)) orderString += ` ${platform}`;
 
-        const lineRegex = /^\s*\d+\.\s+([A-Za-z0-9_\s]+?)(?:\s+(\d+))?\s*$/gm;
+                const lineRegex = /^\s*\d+\.\s+([A-Za-z0-9_.\-\s]+?)\s*:\s*(\d+)?\s*$/gm;
         let match;
         let groupItems = [];
 
         while ((match = lineRegex.exec(block)) !== null) {
-          groupItems.push({ name: match[1].trim(), count: match[2] ? match[2].trim() : '1', id: `ID : ${id}`, order: orderString });
+          groupItems.push({
+            name: match[1].trim(),
+            count: match[2] ? match[2].trim() : '1',
+            id: `ID : ${id}`,
+            order: orderString
+          });
         }
+
         if (groupItems.length > 0) structuredGroups.push(groupItems);
       });
 
